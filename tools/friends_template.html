@@ -87,6 +87,15 @@ h3.section { font-family: Georgia, serif; font-size: 24px; margin: 26px 0 10px; 
 .day li.trav::before { content: ""; }
 .day.today .d { color: var(--accent); }
 .day.today { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; padding: 4px 6px; margin: 0 -6px; }
+details.archive { margin-top: 18px; }
+details.archive > summary { cursor: pointer; list-style: none; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); font-weight: 800; color: var(--accent-2); }
+details.archive > summary::-webkit-details-marker { display: none; }
+details.archive > summary::after { content: " ▾"; }
+details.archive[open] > summary::after { content: " ▴"; }
+details.archive > summary small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.arch-body { display: grid; gap: 12px; margin-top: 12px; }
+.arch-group > summary { cursor: pointer; font-weight: 800; padding: 6px 2px; }
+.arch-group > summary .c { color: var(--muted); font-weight: 400; font-size: 13px; }
 details.more summary { cursor: pointer; color: var(--accent-2); font-weight: 700; font-size: 14px; margin-top: 8px; }
 .jr-feed { display: grid; gap: 12px; }
 .post { padding: 16px 18px; border-left: 6px solid var(--gold); }
@@ -140,7 +149,7 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 3
     <div class="jr-feed" id="jrFeed"></div>
   </section>
 
-  <h3 class="section">Where we're going</h3>
+  <h3 class="section">Where we are and where we're going</h3>
   <div class="stops" id="stops"></div>
 
   <dialog id="light" class="light" aria-label="Photo"><button class="lclose" data-close aria-label="Close">✕</button><img id="lightImg" alt=""><div id="lightCap" class="lcap"></div></dialog>
@@ -222,8 +231,15 @@ function renderJournal() {
   if (!J.length) return;
   $("#jrSec").hidden = false;
   const card = (p) => `<article class="card post"><div class="meta">${esc(fmtDay(p.date))}${p.stay ? " · " + esc(stopName(p.stay)) : ""}</div>${p.title ? `<h4>${esc(p.title)}</h4>` : ""}${p.text ? `<p class="text">${esc(p.text)}</p>` : ""}${photoGrid(p.photos.map((x) => Object.assign({ day: p.date }, x)))}</article>`;
-  const first = J.slice(0, 4), rest = J.slice(4);
-  $("#jrFeed").innerHTML = first.map(card).join("") + (rest.length ? `<details class="more"><summary>Older updates (${rest.length})</summary><div class="jr-feed" style="margin-top:10px">${rest.map(card).join("")}</div></details>` : "");
+  // Recent = the last 3 days (at least the newest 2, at most 4). Everything older goes into the diary archive, grouped by place.
+  const cut = isoOf(addDays(D(W.date), -3));
+  let first = J.filter((p) => p.date >= cut).slice(0, 4);
+  if (first.length < 2) first = J.slice(0, 2);
+  const rest = J.filter((p) => !first.includes(p));
+  const groups = [];
+  rest.forEach((p) => { const k = p.stay || "_"; let g = groups.find((x) => x.k === k); if (!g) groups.push(g = { k, posts: [] }); g.posts.push(p); });
+  const archive = rest.length ? `<details class="archive"><summary>📚 Trip diary: older updates (${rest.length})<small>Everything we've posted so far, sorted by place. Tap to look back.</small></summary><div class="arch-body">${groups.map((g) => `<details class="arch-group"${groups.length === 1 ? " open" : ""}><summary>${g.k === "_" ? "Before we left" : esc(stopName(g.k))} <span class="c">· ${g.posts.length} update${g.posts.length === 1 ? "" : "s"}</span></summary><div class="jr-feed" style="margin-top:8px">${g.posts.map(card).join("")}</div></details>`).join("")}</div></details>` : "";
+  $("#jrFeed").innerHTML = first.map(card).join("") + archive;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ph]");
@@ -232,18 +248,23 @@ document.addEventListener("click", (e) => {
 });
 function renderStops() {
   const today = W.date;
-  $("#stops").innerHTML = DATA.stops.map((s) => {
+  const cards = DATA.stops.map((s) => {
     const past = !W.before && (W.after || s.out <= today) && !(W.stop && W.stop.id === s.id);
     const cur = W.stop && W.stop.id === s.id;
     const days = [];
     const last = s.kind ? addDays(D(s.out), -1) : D(s.out);
     for (let dt = D(s.in); dt <= last; dt = addDays(dt, 1)) days.push(isoOf(dt));
     if (s.id === "home") days.push("2027-01-11");
-    const rows = days.map((d) => {
+    const dayRow = (d) => {
       const its = itemsForStop(s, d);
       if (!its.length) return "";
       return `<div class="day${d === today && cur ? " today" : ""}"><div class="d">${fmtDay(d)}</div><ul>${its.map((i) => `<li class="${i.trav ? "trav" : ""}">${esc(i.t)}</li>`).join("")}</ul></div>`;
-    }).join("");
+    };
+    let rows = days.map(dayRow).join("");
+    if (cur) { // at the current stop, fold the days already gone so today is at the top
+      const gone = days.filter((d) => d < today).map(dayRow).join(""), ahead = days.filter((d) => d >= today).map(dayRow).join("");
+      rows = (gone ? `<details class="more" style="margin-bottom:6px"><summary>Earlier days here</summary><div class="days">${gone}</div></details>` : "") + ahead;
+    }
     const nights = Math.round((D(s.out) - D(s.in)) / 864e5);
     const when = s.kind ? fmtDay(s.in) : `${fmt(s.in, { day: "numeric", month: "short" })} – ${fmt(s.out, { day: "numeric", month: "short" })} · ${nights} night${nights === 1 ? "" : "s"}`;
     const pics = (DATA.journal || []).filter((p) => p.stay === s.id).flatMap((p) => p.photos.map((x) => Object.assign({ day: p.date }, x))).slice(0, 12);
@@ -252,7 +273,13 @@ function renderStops() {
     return `<article class="card stop${past ? " past" : ""}${cur ? " current" : ""}" id="stop-${s.id}">
       <div class="stop-head"><span class="flag">${s.flag}</span><h4>${esc(s.city)}</h4><span class="dates">${esc(when)}</span>${cur ? `<span class="badge">📍 We're here</span>` : past ? `<span class="done">✓ Done</span>` : ""}</div>
       ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}${picsHTML}${body}</article>`;
-  }).join("");
+  });
+  // Where we've been: past stops move into a folded archive below what's current and coming up
+  const isPast = (s) => !W.before && (W.after || s.out <= today) && !(W.stop && W.stop.id === s.id);
+  const now = [], been = [];
+  DATA.stops.forEach((s, i) => (isPast(s) ? been : now).push(cards[i]));
+  $("#stops").innerHTML = (now.length ? now.join("") : `<p class="note">That's the whole trip. Look back at everywhere we went below.</p>`) +
+    (been.length ? `<details class="archive"${W.after ? " open" : ""}><summary>✓ Where we've been (${been.length} stop${been.length === 1 ? "" : "s"})<small>Tap to look back at earlier stops, what we got up to and the photos.</small></summary><div class="arch-body">${been.join("")}</div></details>` : "");
 }
 
 // ---- weather where we are (live from Open-Meteo; falls back to weather.js updated every 3 hours) ----
