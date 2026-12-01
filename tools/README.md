@@ -7,4 +7,4 @@ Used by Claude to regenerate `index.html` from the family travel planner.
 3. Run `python3 build_friends.py` to write `friends/index.html`.
 4. Copy `friends/index.html` and `friends/photos/` to the root of this repo and commit.
 
-Only journal posts marked "show on the family website" are included. Photo files are re-saved without hidden data, but each photo's location (rounded to about 100 m) is pinned on the map. Booking references, prices, addresses and exact times are never written to the site.
+Only journal posts marked "show on the family website" are included. Photo files are re-saved without hidden data, but each photo's location (rounded to about 100 m) is pinned on the map. Booking references, prices and addresses are never written to the site. Planner times are used only to put each day's activities in order (morning before afternoon) and are not shown, but a time written into an activity's title or a journal post (e.g. "back by 12:30") is published as written.
