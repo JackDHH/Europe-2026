@@ -96,6 +96,9 @@ details.archive > summary small { display: block; font-weight: 400; color: var(-
 .arch-body { display: grid; gap: 12px; margin-top: 12px; }
 .arch-group > summary { cursor: pointer; font-weight: 800; padding: 6px 2px; }
 .arch-group > summary .c { color: var(--muted); font-weight: 400; font-size: 13px; }
+details.fold > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line, #ddd); background: var(--surface, #fff); font-weight: 700; font-size: 14px; color: var(--accent-2); }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold[open] > summary { opacity: .8; }
 details.more summary { cursor: pointer; color: var(--accent-2); font-weight: 700; font-size: 14px; margin-top: 8px; }
 .jr-feed { display: grid; gap: 12px; }
 .post { padding: 16px 18px; border-left: 6px solid var(--gold); }
@@ -232,7 +235,7 @@ function renderJournal() {
   $("#jrSec").hidden = false;
   const card = (p) => `<article class="card post"><div class="meta">${esc(fmtDay(p.date))}${p.stay ? " · " + esc(stopName(p.stay)) : ""}</div>${p.title ? `<h4>${esc(p.title)}</h4>` : ""}${p.text ? `<p class="text">${esc(p.text)}</p>` : ""}${photoGrid(p.photos.map((x) => Object.assign({ day: p.date }, x)))}</article>`;
   // Recent = the last 3 days (at least the newest 2, at most 4). Everything older goes into the diary archive, grouped by place.
-  const cut = isoOf(addDays(D(W.date), -3));
+  const cut = isoOf(addDays(D(W.date), -1)); // today + yesterday stay open; older posts fold into the diary
   let first = J.filter((p) => p.date >= cut).slice(0, 4);
   if (first.length < 2) first = J.slice(0, 2);
   const rest = J.filter((p) => !first.includes(p));
@@ -263,7 +266,8 @@ function renderStops() {
     let rows = days.map(dayRow).join("");
     if (cur) { // at the current stop, fold the days already gone so today is at the top
       const gone = days.filter((d) => d < today).map(dayRow).join(""), ahead = days.filter((d) => d >= today).map(dayRow).join("");
-      rows = (gone ? `<details class="more" style="margin-bottom:6px"><summary>Earlier days here</summary><div class="days">${gone}</div></details>` : "") + ahead;
+      const nGone = days.filter((d) => d < today && itemsForStop(s, d).length).length;
+      rows = (gone ? `<details class="fold" style="margin-bottom:8px"><summary>⏪ Show ${nGone} earlier day${nGone === 1 ? "" : "s"} here</summary><div class="days" style="margin-top:8px">${gone}</div></details>` : "") + ahead;
     }
     const nights = Math.round((D(s.out) - D(s.in)) / 864e5);
     const when = s.kind ? fmtDay(s.in) : `${fmt(s.in, { day: "numeric", month: "short" })} – ${fmt(s.out, { day: "numeric", month: "short" })} · ${nights} night${nights === 1 ? "" : "s"}`;
