@@ -51,7 +51,10 @@ for f in sorted(glob.glob(os.path.join(BASE,"journal_dump/journal/*.json"))):
     x = json.load(open(f)); x = x.get("data", x)
     if x.get("public") is False or not re.match(r"^\d{4}-\d{2}-\d{2}$", x.get("date","")): continue
     photos = []
-    for ph in x.get("photos") or []:
+    # photos flow in the order they were taken (undated ones keep their place at the end)
+    raw = [p for p in (x.get("photos") or []) if isinstance(p, dict)]
+    raw.sort(key=lambda p: (0, str(p.get("takenAt"))) if p.get("takenAt") else (1, ""))
+    for ph in raw:
         pid = ph.get("id","")
         if not re.match(r"^[a-f0-9]{32}$", pid, re.I) or not os.path.exists(os.path.join(BASE,"friends/photos",pid+".jpg")): continue
         cap = (ph.get("caption") or "").strip() or PLAN_TITLES.get(ph.get("planId",""), "")
