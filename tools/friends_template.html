@@ -126,6 +126,13 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 3
 </head>
 <body>
 <div class="wrap">
+  <!-- Temporary birthday banner: hides itself after 6 Dec in Australia (midnight AEDT = 2026-12-06T13:00Z) -->
+  <div id="bday" style="margin:16px 0 0;padding:22px 18px;border-radius:18px;text-align:center;background:linear-gradient(135deg,#ff5f8f,#ffb347 55%,#7cc6ff);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15)">
+    <div style="font-size:34px;line-height:1">🎂🎉🎈</div>
+    <div style="font-size:clamp(28px,7vw,48px);font-weight:800;letter-spacing:-.01em;margin:8px 0 4px;text-shadow:0 2px 8px rgba(0,0,0,.18)">Happy Birthday Chloe!</div>
+    <div style="font-size:clamp(17px,4vw,22px);font-weight:600">We miss you! Love from Jack, Kylie, Maddi &amp; Liv in Europe 💛</div>
+  </div>
+  <script>if (Date.now() >= Date.parse("2026-12-06T13:00:00Z")) document.getElementById("bday").remove();</script>
   <header class="hero">
     <div class="kicker">Europe &amp; Bali · Summer 2026–27</div>
     <h1>The Horners' Big Trip</h1>
