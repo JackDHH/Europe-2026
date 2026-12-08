@@ -30,5 +30,30 @@ m = get(-37.8136, 144.9631)
 out = {"key": stop[0], "place": stop[1], "temp": j["current"]["temperature_2m"], "feels": j["current"]["apparent_temperature"], "condition": c[0], "conditionText": c[1],
        "updatedAt": int(time.time() * 1000), "melbourne": m["current"]["temperature_2m"],
        "daily": [{"date": t, "high": j["daily"]["temperature_2m_max"][i], "low": j["daily"]["temperature_2m_min"][i], "rain": round(j["daily"]["precipitation_probability_max"][i] or 0)} for i, t in enumerate(j["daily"]["time"])]}
+# --- per-day forecast for every day we can see ahead (rain and snow first), wherever we'll be that day ---
+def stop_for(d):
+    for st in STOPS:
+        if st[5] <= d < st[6]: return st
+    return None
+today = now.astimezone(ZoneInfo(stop[2])).date()
+want = [(today + datetime.timedelta(days=i)).isoformat() for i in range(10)]
+cache, days = {}, []
+for d in want:
+    st = stop_for(d)
+    if not st: continue
+    if st[0] not in cache:
+        try:
+            u = (f"https://api.open-meteo.com/v1/forecast?latitude={st[3]}&longitude={st[4]}&daily=weather_code,temperature_2m_max,temperature_2m_min,"
+                 "precipitation_probability_max,rain_sum,showers_sum,snowfall_sum&timezone=auto&forecast_days=16")
+            with urllib.request.urlopen(u, timeout=30) as r: cache[st[0]] = json.load(r)["daily"]
+        except Exception as e:
+            print("forecast failed for", st[1], e); cache[st[0]] = None
+    dd = cache[st[0]]
+    if not dd or d not in dd["time"]: continue
+    i = dd["time"].index(d); n = lambda k: dd[k][i] if dd.get(k) and dd[k][i] is not None else 0
+    days.append({"date": d, "key": st[0], "place": st[1], "condition": wmo(int(n("weather_code")))[0], "conditionText": wmo(int(n("weather_code")))[1],
+                 "high": round(n("temperature_2m_max"), 1), "low": round(n("temperature_2m_min"), 1), "rain": round(n("precipitation_probability_max")),
+                 "rainMm": round(n("rain_sum") + n("showers_sum"), 1), "snowCm": round(n("snowfall_sum"), 1)})
+out["days"] = days
 open("weather.js", "w", encoding="utf-8").write("window.TRIP_WEATHER = " + json.dumps(out, ensure_ascii=False) + ";\n")
 print(stop[1], out["temp"])

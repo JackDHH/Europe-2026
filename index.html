@@ -122,6 +122,7 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 3
   .now .big { font-size: 44px; }
   .day { grid-template-columns: 62px minmax(0,1fr); }
 }
+.wxd{display:inline-block;font-weight:500;font-size:13px;opacity:.85;margin-left:6px}
 </style>
 </head>
 <body>
@@ -266,9 +267,9 @@ function renderStops() {
     for (let dt = D(s.in); dt <= last; dt = addDays(dt, 1)) days.push(isoOf(dt));
     if (s.id === "home") days.push("2027-01-11");
     const dayRow = (d) => {
-      const its = itemsForStop(s, d);
-      if (!its.length) return "";
-      return `<div class="day${d === today && cur ? " today" : ""}"><div class="d">${fmtDay(d)}</div><ul>${its.map((i) => `<li class="${i.trav ? "trav" : ""}">${esc(i.t)}</li>`).join("")}</ul></div>`;
+      const its = itemsForStop(s, d), wx = wxDay(d);
+      if (!its.length && !wx) return "";
+      return `<div class="day${d === today && cur ? " today" : ""}"><div class="d">${fmtDay(d)}${wx}</div><ul>${its.map((i) => `<li class="${i.trav ? "trav" : ""}">${esc(i.t)}</li>`).join("")}</ul></div>`;
     };
     let rows = days.map(dayRow).join("");
     if (cur) { // at the current stop, fold the days already gone so today is at the top
@@ -292,6 +293,26 @@ function renderStops() {
   $("#stops").innerHTML = (now.length ? now.join("") : `<p class="note">That's the whole trip. Look back at everywhere we went below.</p>`) +
     (been.length ? `<details class="archive"${W.after ? " open" : ""}><summary>✓ Where we've been (${been.length} stop${been.length === 1 ? "" : "s"})<small>Tap to look back at earlier stops, what we got up to and the photos.</small></summary><div class="arch-body">${been.join("")}</div></details>` : "");
 }
+
+// ---- forecast for each day ahead (rain and snow first), from weather.js, refreshed every hour ----
+let WXD = {};
+const WXI = { clear: "☀️", "partly cloudy": "⛅", overcast: "☁️", fog: "🌫️", drizzle: "🌦️", rain: "🌧️", snow: "🌨️", "rain showers": "🌧️", "snow showers": "🌨️", thunderstorm: "⛈️" };
+function wxDay(d) {
+  const w = WXD[d]; if (!w) return "";
+  const wet = [];
+  if (w.snowCm >= 0.2) wet.push(`❄️ ${w.snowCm >= 1 ? Math.round(w.snowCm) : "<1"} cm snow`);
+  if (w.rain >= 30 || w.rainMm >= 1) wet.push(`💧 ${Math.round(w.rain)}%${w.rainMm >= 1 ? " · " + Math.round(w.rainMm) + " mm" : ""}`);
+  return ` <span class="wxd" title="${esc(w.conditionText || "")} forecast">${WXI[w.condition] || "🌡️"} ${Math.round(w.high)}°/${Math.round(w.low)}°${wet.length ? " · " + wet.join(" · ") : ""}</span>`;
+}
+(async () => {
+  try {
+    await null;
+    if (!window.TRIP_WEATHER) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "weather.js?v=" + Math.floor(Date.now() / 36e5); sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const x = window.TRIP_WEATHER; if (!x || !Array.isArray(x.days)) return;
+    WXD = {}; x.days.forEach((y) => { if (y && y.date) WXD[String(y.date)] = y; });
+    renderStops();
+  } catch (e) {}
+})();
 
 // ---- weather where we are (live from Open-Meteo; falls back to weather.js updated every 3 hours) ----
 const WMO = (c) => c === 0 ? ["☀️", "Clear"] : c <= 2 ? ["⛅", "Partly cloudy"] : c === 3 ? ["☁️", "Cloudy"] : c <= 48 ? ["🌫️", "Fog"] : c <= 57 ? ["🌦️", "Drizzle"] : c <= 67 ? ["🌧️", "Rain"] : c <= 77 ? ["🌨️", "Snow"] : c <= 82 ? ["🌧️", "Showers"] : c <= 86 ? ["🌨️", "Snow showers"] : ["⛈️", "Thunderstorm"];
