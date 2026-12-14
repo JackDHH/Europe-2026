@@ -164,7 +164,7 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 3
   <div class="stops" id="stops"></div>
 
   <dialog id="light" class="light" aria-label="Photo"><button class="lclose" data-close aria-label="Close">✕</button><img id="lightImg" alt=""><div id="lightCap" class="lcap"></div></dialog>
-  <footer>Made with love for family and friends · Last updated <span id="upd"></span> · Highlights may change as we go.<span id="gc-visits" hidden> · 👀 <b></b> visits so far</span></footer>
+  <footer>Made with love for family and friends · Last updated <span id="upd"></span> · Highlights may change as we go.</footer>
 </div>
 
 <script>
@@ -419,12 +419,5 @@ if ((DATA.journal || []).some((p) => p.photos.some((x) => x.ll))) $("#phKey").hi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js" onload="initMap()" onerror="document.getElementById('mapErr').hidden=false"></script>
 <!-- visitor counter (GoatCounter: no cookies, no personal data) -->
 <script data-goatcounter="https://jackd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script>
-// public visit counter (shows only once "Allow adding visitor counts on your website" is ticked in GoatCounter settings)
-fetch("https://jackd.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r.json() : null).then(j => {
-  if (!j || !j.count) return; const el = document.getElementById("gc-visits"); if (!el) return;
-  el.querySelector("b").textContent = String(j.count); el.hidden = false;
-}).catch(() => {});
-</script>
 </body>
 </html>
