@@ -301,7 +301,7 @@ function wxDay(d) {
   const w = WXD[d]; if (!w) return "";
   const wet = [];
   if (w.snowCm >= 0.2) wet.push(`❄️ ${w.snowCm >= 1 ? Math.round(w.snowCm) : "<1"} cm snow`);
-  if (w.rain >= 30 || w.rainMm >= 1) wet.push(`💧 ${Math.round(w.rain)}%${w.rainMm >= 1 ? " · " + Math.round(w.rainMm) + " mm" : ""}`);
+  if (w.rain >= 30 || w.rainMm >= 1) wet.push(/snow/.test(w.condition || "") ? `❄️ ${Math.round(w.rain)}% chance of snow` : `💧 ${Math.round(w.rain)}%${w.rainMm >= 1 ? " · " + Math.round(w.rainMm) + " mm" : ""}`);
   return ` <span class="wxd" title="${esc(w.conditionText || "")} forecast">${WXI[w.condition] || "🌡️"} ${Math.round(w.high)}°/${Math.round(w.low)}°${wet.length ? " · " + wet.join(" · ") : ""}</span>`;
 }
 (async () => {
