@@ -62,7 +62,7 @@ for f in sorted(glob.glob(os.path.join(BASE,"journal_dump/journal/*.json"))):
         if isinstance(ph.get("lat"),(int,float)) and isinstance(ph.get("lng"),(int,float)):
             ph_out["ll"] = [round(ph["lat"],3), round(ph["lng"],3)]
         photos.append(ph_out)
-    JOURNAL.append({"date":x["date"],"stay":x.get("stay",""),"title":(x.get("title") or "")[:120],"text":(x.get("text") or "")[:4000],"photos":photos,"at":x.get("createdAt",0)})
+    JOURNAL.append({"date":x["date"],"stay":x.get("stay",""),"title":(x.get("title") or "")[:120],"text":(x.get("text") or "")[:20000],"photos":photos,"at":x.get("createdAt",0)})
 JOURNAL.sort(key=lambda j:(j["date"], j["at"]), reverse=True)
 data = {"journal":JOURNAL,"stops":STOPS,"days":DAYS,"travel":TRAVEL,"start":"2026-11-29","end":"2027-01-11","updated":datetime.date.today().isoformat()}
 tpl = open(os.path.join(BASE,"friends_template.html"),encoding="utf-8").read()
