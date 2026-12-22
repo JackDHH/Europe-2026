@@ -368,33 +368,33 @@ async function renderWx() {
     <div class="foot">Weather updated ${new Date(w.at).toLocaleString("en-AU", { hour: "numeric", minute: "2-digit", day: "numeric", month: "short" })} (your time) · Open-Meteo</div>`;
   $("#wx").hidden = false;
 }
-// ---- Jack's steps: total, distance, and how far that is from Melbourne along the Hume to Sydney (steps.js) ----
-const HUME = [["Melbourne", 0], ["Wallan", 47], ["Seymour", 103], ["Euroa", 150], ["Benalla", 197], ["Wangaratta", 242], ["Chiltern", 279], ["Albury", 318], ["Holbrook", 374], ["Tarcutta", 448], ["Gundagai", 489], ["Yass", 590], ["Goulburn", 670], ["Mittagong", 754], ["Sydney", 878]];
+// ---- Jack's steps: total, distance, and how far that is from Melbourne along the Great Ocean Road (steps.js) ----
+const ROUTE = [["Melbourne", 0], ["Geelong", 75], ["Torquay", 103], ["Anglesea", 118], ["Lorne", 148], ["Apollo Bay", 192], ["Twelve Apostles", 280], ["Port Campbell", 290], ["Warrnambool", 350], ["Port Fairy", 378], ["Portland", 450], ["Nelson", 520], ["Mount Gambier", 550]];
 function renderSteps() {
   const x = window.TRIP_STEPS; if (!x || !Array.isArray(x.steps) || !x.steps.length) return;
   const st = x.steps.map(Number).filter((n) => n >= 0), total = st.reduce((a, b) => a + b, 0);
-  const km = total * (x.strideM || 0.7) / 1000, END = HUME[HUME.length - 1][1], pos = Math.min(km, END);
+  const km = total * (x.strideM || 0.7) / 1000, END = ROUTE[ROUTE.length - 1][1], pos = Math.min(km, END);
   const lastDay = isoOf(addDays(D(x.from), st.length - 1));
   const best = st.indexOf(Math.max(...st)), bestDay = isoOf(addDays(D(x.from), best));
   const nf = (n) => Math.round(n).toLocaleString("en-AU");
-  let passed = HUME[0], next = null;
-  HUME.forEach((h) => { if (h[1] <= pos) passed = h; else if (!next) next = h; });
-  const msg = km >= END ? `🎉 That's all the way from Melbourne to <b>Sydney</b>${km - END >= 1 ? ` and ${nf(km - END)} km more` : ""}!`
-    : `🚶 That's like walking from Melbourne up the Hume Highway${passed[1] ? ` past <b>${esc(passed[0])}</b>` : ""}, with <b>${nf(next[1] - km)} km</b> to go to ${esc(next[0])}.`;
+  let passed = ROUTE[0], next = null;
+  ROUTE.forEach((h) => { if (h[1] <= pos) passed = h; else if (!next) next = h; });
+  const msg = km >= END ? `🎉 That's all the way from Melbourne along the Great Ocean Road to <b>Mount Gambier</b>${km - END >= 1 ? ` and ${nf(km - END)} km more` : ""}!`
+    : `🚶 That's like walking from Melbourne along the Great Ocean Road${passed[1] ? ` past <b>${esc(passed[0])}</b>` : ""}, with <b>${nf(next[1] - km)} km</b> to go to ${next[0] === "Twelve Apostles" ? "the " : ""}${esc(next[0])}.`;
   const VW = Math.max(300, Math.round(($("#stp").clientWidth || 640) - 40)), W0 = 6, W1 = VW - 6, X = (k) => W0 + (W1 - W0) * k / END, px = X(pos);
-  const ticks = HUME.map((h) => `<circle class="tk${h[1] <= pos ? " p" : ""}" cx="${X(h[1]).toFixed(1)}" cy="30" r="4"><title>${esc(h[0])} · about ${h[1]} km from Melbourne</title></circle>`).join("");
+  const ticks = ROUTE.map((h) => `<circle class="tk${h[1] <= pos ? " p" : ""}" cx="${X(h[1]).toFixed(1)}" cy="30" r="4"><title>${esc(h[0])} · about ${h[1]} km from Melbourne</title></circle>`).join("");
   const lab = (h, y, cls) => { const a = h[1] === 0 ? "start" : h[1] === END ? "end" : "middle"; let x0 = X(h[1]); if (a === "middle") x0 = Math.min(W1 - 40, Math.max(W0 + 40, x0)); return `<text x="${x0.toFixed(1)}" y="${y}" text-anchor="${a}" class="${cls || ""}">${esc(h[0])}</text>`; };
   // ends on top; the town just passed above the line and the next one below it, so they never collide
-  const far = (h, o) => Math.abs(X(h[1]) - X(o[1])) > 90;
+  const far = (h, o) => Math.abs(X(h[1]) - X(o[1])) > 7.5 * (o[0].length + h[0].length / 2) + 10; // room for both names
   let labels = "";
-  if (far(passed, HUME[0]) || passed === HUME[0]) labels += lab(HUME[0], 14);
-  if (!next || far(passed, HUME[HUME.length - 1])) labels += lab(HUME[HUME.length - 1], 14);
-  if (passed !== HUME[0]) labels += lab(passed, 14, "b");
+  if (far(passed, ROUTE[0]) || passed === ROUTE[0]) labels += lab(ROUTE[0], 14);
+  if (!next || far(passed, ROUTE[ROUTE.length - 1])) labels += lab(ROUTE[ROUTE.length - 1], 14);
+  if (passed !== ROUTE[0]) labels += lab(passed, 14, "b");
   if (next) labels += lab(next, 54, "b");
   const mx = Math.max(...st);
   $("#stp").innerHTML = `<div class="label">👣 ${esc(x.who || "Jack")}'s steps so far</div>
     <div class="head"><div class="t">${nf(total)} <small>steps</small></div><div class="t">${nf(km)} km <small>walked</small></div></div>
-    <svg class="road" viewBox="0 0 ${VW} 60" role="img" aria-label="About ${nf(km)} km along the 878 km road from Melbourne to Sydney">
+    <svg class="road" viewBox="0 0 ${VW} 60" role="img" aria-label="About ${nf(km)} km along the ${END} km road from Melbourne to Mount Gambier via the Great Ocean Road">
       <line class="ln" x1="${W0}" y1="30" x2="${W1}" y2="30"/><line class="done" x1="${W0}" y1="30" x2="${px.toFixed(1)}" y2="30"/>${ticks}${labels}
       <circle cx="${px.toFixed(1)}" cy="30" r="8" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"><title>About ${nf(km)} km from Melbourne</title></circle></svg>
     <div class="msg">${msg}</div>
