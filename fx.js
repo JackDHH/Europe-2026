@@ -1,1 +1,1 @@
-window.TRIP_FX = {"base": "AUD", "rates": {"EUR": 1.64370952, "USD": 1.53933778, "GBP": 1.96452076, "DKK": 0.21987687, "IDR": 8.354e-05}, "date": "2026-12-23", "source": "European Central Bank via Frankfurter", "updatedAt": 1798043330530};
+window.TRIP_FX = {"base": "AUD", "rates": {"EUR": 1.6412007, "USD": 1.53454255, "GBP": 1.96039992, "DKK": 0.21956307, "IDR": 8.326e-05}, "date": "2026-12-24", "source": "European Central Bank via Frankfurter", "updatedAt": 1798132371749};
