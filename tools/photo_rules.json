@@ -1,0 +1,5 @@
+{
+  "_why": "Photos kept off the public site (taken at the accommodation, or showing its name). crop_left trims that fraction off the left edge (hotel name on a signpost).",
+  "exclude": ["2b0d184812e54dcb69f123200de218a2", "fbdefd36da622a81029e121b892df042", "658f165d3b740887e62d5d08a9a9681a"],
+  "crop_left": {"a501738ffca1e9ea058043d3dc9cc72e": 0.11}
+}

@@ -105,6 +105,19 @@ details.more summary { cursor: pointer; color: var(--accent-2); font-weight: 700
 .post .meta { font-size: 13px; color: var(--muted); font-weight: 700; }
 .post h4 { margin: 2px 0 4px; font-size: 19px; }
 .post .text { white-space: pre-wrap; margin: 0 0 8px; }
+/* Christmas Day post */
+.post.xmas { position: relative; overflow: hidden; padding-top: 24px; border-left-color: #c0392b;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='%237fa9c7' stroke-opacity='.35' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M24 14v20M14 24h20M17 17l14 14M31 17L17 31'/%3E%3Cpath d='M102 60v14M95 67h14M97 62l10 10M107 62L97 72'/%3E%3Cpath d='M58 104v24M46 116h24M50 108l16 16M66 108l-16 16'/%3E%3C/g%3E%3Cg fill='%237fa9c7' fill-opacity='.3'%3E%3Ccircle cx='78' cy='22' r='2'/%3E%3Ccircle cx='124' cy='112' r='2.5'/%3E%3Ccircle cx='12' cy='84' r='1.8'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(165deg, color-mix(in srgb, #c0392b 11%, var(--surface)), var(--surface) 48%, color-mix(in srgb, #2e7d4f 13%, var(--surface))); }
+.post.xmas::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 9px;
+  background: repeating-linear-gradient(135deg, #c0392b 0 12px, #fff 12px 20px, #2e7d4f 20px 32px, #fff 32px 40px); }
+.post.xmas::after { content: "🎄"; position: absolute; right: 14px; top: 18px; font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
+.post.xmas > * { position: relative; }
+.post.xmas .xmas-tag { display: inline-block; margin: 4px 0 6px; padding: 3px 11px; border-radius: 999px; background: #c0392b; color: #fff;
+  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 2px color-mix(in srgb, #d99a2b 70%, transparent); }
+.post.xmas h4 { color: color-mix(in srgb, #c0392b 75%, var(--ink)); padding-right: 46px; }
+.post.xmas .photos figure { border-radius: 12px; outline: 2px solid color-mix(in srgb, #d99a2b 45%, transparent); outline-offset: 1px; }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
 .photos figure { margin: 0; }
 .photos button { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; border-radius: 10px; overflow: hidden; }
@@ -259,7 +272,7 @@ function renderJournal() {
   const J = DATA.journal || [];
   if (!J.length) return;
   $("#jrSec").hidden = false;
-  const card = (p) => `<article class="card post"><div class="meta">${esc(fmtDay(p.date))}${p.stay ? " · " + esc(stopName(p.stay)) : ""}</div>${p.title ? `<h4>${esc(p.title)}</h4>` : ""}${p.text ? `<p class="text">${esc(p.text)}</p>` : ""}${photoGrid(p.photos.map((x) => Object.assign({ day: p.date }, x)))}</article>`;
+  const card = (p) => { const xm = /-12-25$/.test(p.date); return `<article class="card post${xm ? " xmas" : ""}"><div class="meta">${esc(fmtDay(p.date))}${p.stay ? " · " + esc(stopName(p.stay)) : ""}</div>${xm ? `<div class="xmas-tag">🎅 Merry Christmas from the Alps</div>` : ""}${p.title ? `<h4>${esc(p.title)}</h4>` : ""}${p.text ? `<p class="text">${esc(p.text)}</p>` : ""}${photoGrid(p.photos.map((x) => Object.assign({ day: p.date }, x)))}</article>`; };
   // Recent = the last 3 days (at least the newest 2, at most 4). Everything older goes into the diary archive, grouped by place.
   const cut = isoOf(addDays(D(W.date), -1)); // today + yesterday stay open; older posts fold into the diary
   let first = J.filter((p) => p.date >= cut).slice(0, 4);

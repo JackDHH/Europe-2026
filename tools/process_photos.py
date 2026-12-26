@@ -10,6 +10,8 @@ for f in glob.glob(os.path.join(BASE, "journal_dump/journal/*.json")):
     if x.get("public") is False: continue
     for ph in x.get("photos") or []:
         if re.match(r"^[a-f0-9]{32}$", ph.get("id", ""), re.I): want.add(ph["id"])
+RULES = json.load(open(os.path.join(BASE, "photo_rules.json"))) if os.path.exists(os.path.join(BASE, "photo_rules.json")) else {}
+want -= set(RULES.get("exclude", []))   # never publish these (taken at the accommodation, etc.)
 os.makedirs(os.path.join(BASE, "friends/photos"), exist_ok=True)
 done = 0
 for pid in want:
@@ -18,6 +20,8 @@ for pid in want:
     cand = [p for p in glob.glob(os.path.join(src, pid + "*")) if not os.path.basename(p).startswith(".")]
     if not cand: print("missing", pid); continue
     im = ImageOps.exif_transpose(Image.open(cand[0])).convert("RGB")
+    cl = RULES.get("crop_left", {}).get(pid)
+    if cl: w, h = im.size; im = im.crop((int(w * cl), 0, w, h))
     im.thumbnail((1600, 1600))
     clean = Image.new("RGB", im.size); clean.paste(im)   # fresh image: no EXIF/XMP/ICC carried over
     clean.save(out, "JPEG", quality=82, optimize=True, progressive=True)
