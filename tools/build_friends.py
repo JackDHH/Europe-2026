@@ -22,7 +22,12 @@ def clean(t):
     t = t.replace("at Gut Wenghof"," at the resort").replace("Gut Wenghof","the resort")
     t = re.sub(r"\s*\((?:TBA|still to book|tickets \+ audio guides|9 pm|\+ river cruise)\)","",t)
     t = t.replace(": 2-park tickets + Premier Access Ultimate"," 🏰").replace("Moulin Rouge: Féerie show","Moulin Rouge show")
-    t = re.sub(r"\s{2,}"," ",t).strip()
+    t = re.sub(r"\s*\((?:[^()]*\b(?:booked|done|leave|ticket)\b[^()]*)\)","",t, flags=re.I)
+    t = re.sub(r",?\s*(?:leave the (?:unit|flat)\s*)?\b\d{1,2}:\d{2}\b","",t)
+    t = re.sub(r"\s*\(\s*\)","",t)
+    t = re.sub(r",?\s*\b\d+\s*people\b","",t).replace(" ()","").replace("(Politically Incorrect Tours)","(Politically Incorrect Tours)")
+    t = re.sub(r"\b\d{1,2}\s*(?:am|pm)\s+","",t, flags=re.I)
+    t = re.sub(r"\s{2,}"," ",t).strip(" ,-")
     return t[:1].upper()+t[1:]
 items = {}
 for f in glob.glob(os.path.join(BASE,"dump2/plans/*.json")):
@@ -39,7 +44,7 @@ DAYS = {d: [{"t": t, "am": tm < "12:00"} for tm, t in sorted(v)] for d, v in ite
 # travel days (no times, no flight numbers)
 TRAVEL = {"2026-11-29":"✈ Melbourne → Sydney → Los Angeles","2026-11-30":"✈ Overnight to London","2026-12-05":"🚄 Eurostar to Paris","2026-12-09":"🚄 Fast train to Strasbourg",
  "2026-12-11":"🚆 Trains to Ghent","2026-12-15":"🚆 Train to Nürnberg","2026-12-18":"🚆 Train to Freising","2026-12-22":"🚆 Train to the Alps (via Salzburg)","2026-12-26":"🚆 Train to Vienna",
- "2026-12-30":"✈ Fly to Copenhagen","2027-01-03":"✈ Copenhagen → Abu Dhabi → Bali (overnight)","2027-01-04":"🏝 Land in Bali","2027-01-10":"✈ Fly home to Melbourne","2027-01-11":"🏡 Home sweet home"}
+ "2026-12-30":"✈ Fly to Copenhagen","2027-01-01":"🚆 Over the Øresund Bridge to Malmö, Sweden","2027-01-03":"✈ Copenhagen → Abu Dhabi → Bali (overnight)","2027-01-04":"🏝 Land in Bali","2027-01-10":"✈ Fly home to Melbourne","2027-01-11":"🏡 Home sweet home"}
 # journal (only posts marked public; photos must already be processed into friends/photos/<id>.jpg)
 PLAN_TITLES = {}
 for f in glob.glob(os.path.join(BASE,"dump2/plans/*.json")):
